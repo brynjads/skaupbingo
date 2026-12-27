@@ -92,6 +92,7 @@
   .chip { background: #eaf4ff; color: #1b1b1b; border-radius: 999px; padding: 4px 6px 4px 12px; font-size: .9rem;
     display: inline-flex; align-items: center; gap: 4px; }
   .chip button { border: none; background: transparent; cursor: pointer; font-size: 1rem; line-height: 1; color: #555; }
+  .chip.pool { background: #fff4d6; }
   .hint { color: var(--muted); font-size: .85rem; margin-top: 8px; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
 
@@ -150,7 +151,13 @@
 
   <section class="panel">
     <h2>Handahófslistinn (<span id="poolCount"></span>)</h2>
-    <div class="hint" id="poolList" style="columns: 2; column-gap: 24px;"></div>
+    <div class="row">
+      <input type="text" id="poolInput" maxlength="80" placeholder="Bættu hugmynd í handahófslistann">
+      <button class="btn" id="poolAddBtn">Bæta í lista</button>
+    </div>
+    <div class="hint">Reitir í handahófslistanum geta lent á spjaldinu þegar þú býrð til nýtt spjald, en það er ekki öruggt. Þínar viðbætur eru merktar ★ og hægt er að eyða þeim.</div>
+    <div class="chips" id="poolChips"></div>
+    <div class="hint" id="poolList" style="columns: 2; column-gap: 24px; margin-top: 12px;"></div>
   </section>
 </main>
 <div id="toast"></div>
@@ -188,11 +195,11 @@ const POOL = [
   "Flugvöllur fullur af strönduðum farþegum",
   "Ferðamaður í lífshættu við Reynisfjöru",
   "PISA-niðurstöður",
-  "Gervigreind / ChatGPT",
-  "Ozempic-grín",
+  "Gervigreind",
+  "Grín að megrunarlyfjum",
   "Rafskútur",
   "Borgarlínan",
-  "Costco eða Bónus",
+  "Matarkarfan og verðlagið",
   "Kókaínsmygl",
   // Náttúra
   "Ísbirnir á Skaga",
@@ -209,9 +216,9 @@ const POOL = [
   "„Strákarnir okkar“",
   "Fótboltalandsliðið",
   "Íþróttamaður ársins",
-  "Bad Bunny vísun",
+  "Erlend poppstjarna nefnd",
   "Hlaðvarp eða áhrifavaldur",
-  "TikTok-trend",
+  "Nýjasta samfélagsmiðlaæðið",
   // Skaup-klassík
   "Lag sem allir syngja með",
   "Þekktur leikari í hárkollu",
@@ -219,18 +226,23 @@ const POOL = [
   "Grín að RÚV sjálfu",
   "Atriði í heita pottinum",
   "Útlendingur talar íslensku",
-  "Sjálfsmark: grín að Skaupinu sjálfu",
+  "Grín að Skaupinu sjálfu",
   "Gestastjarna leikur sjálfa(n) sig",
   "Pólitíkus í söngatriði",
   "Atriði um jólin",
   "Sérsveitin mætir",
-  "Kynslóðabilið: boomer vs. Gen Z",
+  "Kynslóðabilið: eldri og yngri kynslóðin",
   "Einhver hlær óvart í atriði",
   "Lokalag með öllum leikurum",
+  // Hugmyndir
+  "Gugga í gúmmíbát",
+  "Maðurinn í hvalamastrinu",
 ];
 
 const STORE_KEY = "skaupbingo-2026";
 let state = load() || { custom: [], cells: null, marks: [], center: DEFAULT_CENTER };
+state.extraPool = state.extraPool || [];
+const fullPool = () => [...POOL, ...state.extraPool];
 
 function load() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch { return null; }
@@ -250,7 +262,7 @@ function shuffle(arr) {
 function newCard() {
   const custom = state.custom.slice(0, 24);
   const lower = new Set(custom.map(s => s.toLowerCase()));
-  const randoms = shuffle(POOL.filter(p => !lower.has(p.toLowerCase()))).slice(0, 24 - custom.length);
+  const randoms = shuffle(fullPool().filter(p => !lower.has(p.toLowerCase()))).slice(0, 24 - custom.length);
   const items = shuffle([
     ...custom.map(t => ({ t, c: true })),
     ...randoms.map(t => ({ t, c: false })),
@@ -311,6 +323,22 @@ function render() {
     chips.appendChild(chip);
   });
   document.getElementById("addBtn").disabled = state.custom.length >= 24;
+
+  const poolChips = document.getElementById("poolChips");
+  poolChips.innerHTML = "";
+  state.extraPool.forEach((t, idx) => {
+    const chip = document.createElement("span");
+    chip.className = "chip pool";
+    chip.textContent = "★ " + t;
+    const x = document.createElement("button");
+    x.textContent = "×";
+    x.title = "Fjarlægja úr lista";
+    x.onclick = () => { state.extraPool.splice(idx, 1); save(); render(); };
+    chip.appendChild(x);
+    poolChips.appendChild(chip);
+  });
+  document.getElementById("poolCount").textContent = fullPool().length;
+  document.getElementById("poolList").innerHTML = POOL.map(p => "• " + p.replace(/</g, "&lt;")).join("<br>");
   document.getElementById("centerInput").value = state.center;
 }
 
@@ -380,8 +408,18 @@ document.getElementById("centerBtn").onclick = () => {
   save(); render();
 };
 
-document.getElementById("poolCount").textContent = POOL.length;
-document.getElementById("poolList").innerHTML = POOL.map(p => "• " + p.replace(/</g, "&lt;")).join("<br>");
+function addToPool() {
+  const input = document.getElementById("poolInput");
+  const t = input.value.trim();
+  if (!t) return;
+  if (fullPool().some(p => p.toLowerCase() === t.toLowerCase())) { toast("Þetta er þegar í listanum"); return; }
+  state.extraPool.push(t);
+  input.value = "";
+  save(); render();
+  toast("Bætt í handahófslistann – ýttu á „Nýtt spjald“");
+}
+document.getElementById("poolAddBtn").onclick = addToPool;
+document.getElementById("poolInput").addEventListener("keydown", e => { if (e.key === "Enter") addToPool(); });
 
 if (!loadFromHash() && !state.cells) newCard(); else render();
 </script>

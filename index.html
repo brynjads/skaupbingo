@@ -4,52 +4,58 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skaupbingó 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0d1b2a;
-    --panel: #13263b;
-    --ink: #f4f1e8;
-    --muted: #9fb0c3;
-    --gold: #f2c14e;
-    --red: #e4572e;
-    --cell: #f9f5ea;
-    --cell-ink: #1b1b1b;
-    --mark: #e4572e;
+    --wine: #6b1523;
+    --wine-deep: #4a0e18;
+    --rose: #f4d3da;
+    --blush: #fae8ec;
+    --sand: #f3e8d8;
+    --sand-deep: #e8d9c2;
+    --cream: #fffaf4;
+    --ink: #3a1a20;
+    --muted: #8a6a70;
+    --serif: "Fraunces", Georgia, serif;
+    --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(ellipse at top, #1d3557 0%, var(--bg) 60%);
+    font-family: var(--sans);
+    background: var(--sand);
     color: var(--ink);
     min-height: 100vh;
   }
   main { max-width: 780px; margin: 0 auto; padding: 24px 16px 60px; }
   header { text-align: center; margin-bottom: 20px; }
-  h1 { font-size: clamp(2rem, 6vw, 3.2rem); margin: 0; letter-spacing: 0.02em; }
-  h1 span { color: var(--gold); }
+  h1 { font-family: var(--serif); font-size: clamp(2.2rem, 6vw, 3.4rem); margin: 0; color: var(--wine); letter-spacing: -0.01em; }
+  h1 span { color: #c96a7e; }
   .sub { color: var(--muted); margin-top: 6px; }
 
   .board {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 6px;
-    background: var(--gold);
-    padding: 6px;
-    border-radius: 14px;
-    box-shadow: 0 10px 40px rgba(0,0,0,.4);
+    background: var(--wine);
+    padding: 8px;
+    border-radius: 20px;
+    box-shadow: 0 12px 34px rgba(74, 14, 24, .22);
   }
   .letters { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center;
-    font-weight: 900; font-size: 1.6rem; color: var(--gold); margin-bottom: 4px; letter-spacing: .1em; }
+    font-family: var(--serif); font-weight: 700; font-size: 1.7rem; color: var(--wine); margin-bottom: 4px; }
   .cell {
     position: relative;
     aspect-ratio: 1;
-    background: var(--cell);
-    color: var(--cell-ink);
+    background: var(--cream);
+    color: var(--ink);
     border: none;
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 6px;
     font: inherit;
+    font-weight: 500;
     font-size: clamp(0.62rem, 1.9vw, 0.9rem);
     line-height: 1.2;
     cursor: pointer;
@@ -59,56 +65,58 @@
     hyphens: auto;
   }
   .cell:hover { transform: scale(1.03); }
-  .cell.custom { background: #eaf4ff; }
+  .cell.custom { background: var(--blush); }
   .cell.custom::before {
-    content: "★"; position: absolute; top: 3px; left: 5px; font-size: .7rem; color: #3a6ea5;
+    content: "★"; position: absolute; top: 3px; left: 5px; font-size: .7rem; color: #c96a7e;
   }
-  .cell.free { background: var(--gold); font-weight: 700; }
-  .cell.marked::after {
+  .cell.free { background: var(--rose); padding: 4px; cursor: default; }
+  .cell.free:hover { transform: none; }
+  .cell.free svg { width: 100%; height: 100%; }
+  .cell.marked:not(.free)::after {
     content: "";
     position: absolute; inset: 10%;
     border-radius: 50%;
-    background: var(--mark);
-    opacity: .55;
-    mix-blend-mode: multiply;
+    background: var(--wine);
+    opacity: .35;
   }
-  .cell.win { outline: 3px solid var(--red); outline-offset: -3px; }
+  .cell.win { box-shadow: inset 0 0 0 3px #c96a7e; }
 
-  .panel { background: var(--panel); border-radius: 14px; padding: 16px; margin-top: 20px; }
-  .panel h2 { margin: 0 0 10px; font-size: 1.1rem; }
+  .panel { background: var(--cream); border: 1px solid var(--sand-deep); border-radius: 20px; padding: 18px; margin-top: 20px; }
+  .panel h2 { font-family: var(--serif); color: var(--wine); margin: 0 0 10px; font-size: 1.25rem; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   input[type=text] {
-    flex: 1; min-width: 200px; padding: 10px 12px; border-radius: 8px; border: 1px solid #2c4a6b;
-    background: #0d1b2a; color: var(--ink); font: inherit;
+    flex: 1; min-width: 200px; padding: 10px 14px; border-radius: 999px; border: 2px solid var(--sand-deep);
+    background: white; color: var(--ink); font: inherit;
   }
+  input[type=text]:focus { outline: none; border-color: var(--wine); }
   button.btn {
-    padding: 10px 14px; border-radius: 8px; border: none; font: inherit; font-weight: 600;
-    background: var(--gold); color: #1b1b1b; cursor: pointer;
+    padding: 10px 18px; border-radius: 999px; border: 2px solid var(--wine); font: inherit; font-weight: 700;
+    background: var(--wine); color: var(--blush); cursor: pointer;
   }
-  button.btn.secondary { background: #2c4a6b; color: var(--ink); }
-  button.btn.danger { background: var(--red); color: white; }
+  button.btn:hover { background: var(--wine-deep); }
+  button.btn.secondary { background: var(--rose); color: var(--wine); border-color: var(--rose); }
+  button.btn.secondary:hover { background: var(--blush); border-color: var(--wine); }
   button.btn:disabled { opacity: .4; cursor: default; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .chip { background: #eaf4ff; color: #1b1b1b; border-radius: 999px; padding: 4px 6px 4px 12px; font-size: .9rem;
+  .chip { background: var(--blush); color: var(--ink); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: .9rem;
     display: inline-flex; align-items: center; gap: 4px; }
-  .chip button { border: none; background: transparent; cursor: pointer; font-size: 1rem; line-height: 1; color: #555; }
-  .chip.pool { background: #fff4d6; }
+  .chip button { border: none; background: transparent; cursor: pointer; font-size: 1rem; line-height: 1; color: var(--wine); }
+  .chip.pool { background: var(--sand); }
   .hint { color: var(--muted); font-size: .85rem; margin-top: 8px; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
 
   #banner {
-    display: none; text-align: center; font-size: 2rem; font-weight: 900; color: var(--gold);
+    display: none; text-align: center; font-family: var(--serif); font-size: 2.2rem; font-weight: 700; color: var(--wine);
     margin: 14px 0 0; animation: pop .5s ease;
   }
   @keyframes pop { from { transform: scale(.3); opacity: 0 } to { transform: scale(1); opacity: 1 } }
-  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--gold);
-    color: #1b1b1b; padding: 10px 16px; border-radius: 8px; font-weight: 600; display: none; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--wine);
+    color: var(--blush); padding: 10px 18px; border-radius: 999px; font-weight: 600; display: none; }
 
   @media print {
-    body { background: white; color: black; }
+    body { background: white; }
     .panel, .actions, #banner, .sub { display: none !important; }
-    .board { box-shadow: none; background: black; }
-    .letters { color: black; }
+    .board { box-shadow: none; }
     .cell.marked::after { display: none; }
   }
 </style>
@@ -142,14 +150,6 @@
   </section>
 
   <section class="panel">
-    <h2>Miðjureitur</h2>
-    <div class="row">
-      <input type="text" id="centerInput" maxlength="60">
-      <button class="btn secondary" id="centerBtn">Vista</button>
-    </div>
-  </section>
-
-  <section class="panel">
     <h2>Handahófslistinn (<span id="poolCount"></span>)</h2>
     <div class="row">
       <input type="text" id="poolInput" maxlength="80" placeholder="Bættu hugmynd í handahófslistann">
@@ -163,10 +163,33 @@
 <div id="toast"></div>
 
 <script>
-const DEFAULT_CENTER = "Valkyrjurnar syngja";
+const CARTOON = `<svg viewBox="0 0 100 100" role="img" aria-label="Teiknimynd: glatt sjónvarp með partýhatt og flugelda">
+  <g stroke-linecap="round" stroke-width="2.4">
+    <g stroke="#c96a7e"><path d="M14 20v-7M14 20l6-4M14 20l6 4M14 20v7M14 20l-6 4M14 20l-6-4"/></g>
+    <g stroke="#6b1523"><path d="M86 16v-6M86 16l5-3M86 16l5 3M86 16v6M86 16l-5 3M86 16l-5-3"/></g>
+  </g>
+  <rect x="24" y="8" width="3" height="5" rx="1" fill="#6b1523" transform="rotate(25 25 10)"/>
+  <rect x="74" y="30" width="3" height="5" rx="1" fill="#c96a7e" transform="rotate(-30 75 32)"/>
+  <rect x="10" y="44" width="3" height="5" rx="1" fill="#6b1523" transform="rotate(40 11 46)"/>
+  <circle cx="90" cy="48" r="2" fill="#c96a7e"/>
+  <polygon points="50,6 40,32 60,32" fill="#c96a7e"/>
+  <path d="M45 19 L55 19 M42.5 25.5 L57.5 25.5" stroke="#fae8ec" stroke-width="3"/>
+  <circle cx="50" cy="6" r="4" fill="#6b1523"/>
+  <rect x="18" y="32" width="64" height="50" rx="11" fill="#6b1523"/>
+  <rect x="25" y="38" width="50" height="38" rx="8" fill="#fffaf4"/>
+  <circle cx="40" cy="52" r="3.6" fill="#3a1a20"/>
+  <circle cx="60" cy="52" r="3.6" fill="#3a1a20"/>
+  <circle cx="41.2" cy="50.8" r="1.1" fill="#fff"/>
+  <circle cx="61.2" cy="50.8" r="1.1" fill="#fff"/>
+  <circle cx="33" cy="61" r="3.2" fill="#f4a3b4"/>
+  <circle cx="67" cy="61" r="3.2" fill="#f4a3b4"/>
+  <path d="M41 60 Q50 72 59 60 Z" fill="#6b1523"/>
+  <path d="M30 82 L25 93 M70 82 L75 93" stroke="#6b1523" stroke-width="3.5" stroke-linecap="round"/>
+</svg>`;
 
 const POOL = [
   // Stjórnmál
+  "Valkyrjurnar syngja",
   "Kristrún Frostadóttir leikin",
   "Þorgerður Katrín leikin",
   "Inga Sæland hringir í einhvern",
@@ -240,7 +263,7 @@ const POOL = [
 ];
 
 const STORE_KEY = "skaupbingo-2026";
-let state = load() || { custom: [], cells: null, marks: [], center: DEFAULT_CENTER };
+let state = load() || { custom: [], cells: null, marks: [] };
 state.extraPool = state.extraPool || [];
 const fullPool = () => [...POOL, ...state.extraPool];
 
@@ -267,7 +290,7 @@ function newCard() {
     ...custom.map(t => ({ t, c: true })),
     ...randoms.map(t => ({ t, c: false })),
   ]);
-  items.splice(12, 0, { t: state.center, free: true });
+  items.splice(12, 0, { t: "", free: true });
   state.cells = items;
   state.marks = [12];
   save();
@@ -293,8 +316,10 @@ function render() {
     const b = document.createElement("button");
     b.className = "cell" + (cell.c ? " custom" : "") + (cell.free ? " free" : "")
       + (marks.has(i) ? " marked" : "") + (winning.has(i) ? " win" : "");
-    b.textContent = cell.t;
+    if (cell.free) { b.innerHTML = CARTOON; b.setAttribute("aria-label", "Frír reitur"); }
+    else b.textContent = cell.t;
     b.onclick = () => {
+      if (cell.free) return;
       const s = new Set(state.marks);
       s.has(i) ? s.delete(i) : s.add(i);
       state.marks = [...s];
@@ -339,7 +364,6 @@ function render() {
   });
   document.getElementById("poolCount").textContent = fullPool().length;
   document.getElementById("poolList").innerHTML = POOL.map(p => "• " + p.replace(/</g, "&lt;")).join("<br>");
-  document.getElementById("centerInput").value = state.center;
 }
 
 function addCustom() {
@@ -401,12 +425,6 @@ document.getElementById("customInput").addEventListener("keydown", e => { if (e.
 document.getElementById("shuffle").onclick = newCard;
 document.getElementById("clearMarks").onclick = () => { state.marks = [12]; save(); render(); };
 document.getElementById("share").onclick = shareLink;
-document.getElementById("centerBtn").onclick = () => {
-  const v = document.getElementById("centerInput").value.trim() || DEFAULT_CENTER;
-  state.center = v;
-  if (state.cells) state.cells[12] = { t: v, free: true };
-  save(); render();
-};
 
 function addToPool() {
   const input = document.getElementById("poolInput");
@@ -421,7 +439,8 @@ function addToPool() {
 document.getElementById("poolAddBtn").onclick = addToPool;
 document.getElementById("poolInput").addEventListener("keydown", e => { if (e.key === "Enter") addToPool(); });
 
-if (!loadFromHash() && !state.cells) newCard(); else render();
+if (!loadFromHash() && !state.cells) newCard();
+else { state.cells[12] = { t: "", free: true }; if (!state.marks.includes(12)) state.marks.push(12); render(); }
 </script>
 </body>
 </html>

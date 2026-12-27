@@ -62,12 +62,21 @@
     display: flex; align-items: center; justify-content: center; text-align: center;
     overflow: hidden;
     transition: transform .08s;
-    hyphens: auto;
+    hyphens: manual;
+    -webkit-hyphens: manual;
+    overflow-wrap: break-word;
   }
+  .cell .txt { display: block; max-width: 100%; }
   .cell:hover { transform: scale(1.03); }
   .cell.custom { background: var(--blush); }
   .cell.custom::before {
     content: "★"; position: absolute; top: 3px; left: 5px; font-size: .7rem; color: #c96a7e;
+  }
+  @media (max-width: 440px) {
+    main { padding: 16px 8px 50px; }
+    .board { gap: 4px; padding: 5px; border-radius: 14px; }
+    .cell { padding: 7px 3px 3px; border-radius: 7px; }
+    .cell.custom::before { top: 0; left: 3px; font-size: .55rem; }
   }
   .cell.free { background: var(--rose); padding: 4px; cursor: default; }
   .cell.free:hover { transform: none; }
@@ -272,6 +281,60 @@ function load() {
 }
 function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
 
+// Put soft hyphens (U+00AD) into long words at Icelandic syllable breaks.
+// Between two vowels, the consonants split so that the next syllable starts
+// with a valid onset (e.g. "Ára-móta-skaup", "at-kvæða-grein"). The browser
+// only breaks there – and shows "-" – when the word does not fit on a line.
+const VOWELS = "aáeéiíoóuúyýæöAÁEÉIÍOÓUÚYÝÆÖ";
+const isV = ch => VOWELS.includes(ch);
+const ONSETS = new Set(("bl br dr fl fr gl gr hl hn hr hv hj kl kn kr kv pl pr sk sp st sv tr þr þv " +
+  "bj dj fj gj kj lj mj nj pj rj sj tj vj str skr spr skj stj spj").split(" "));
+function hyphenateWord(w) {
+  const breaks = [];
+  let i = 0;
+  while (i < w.length && !isV(w[i])) i++;          // skip leading consonants
+  while (i < w.length) {
+    while (i < w.length && isV(w[i])) i++;          // vowel group
+    const cStart = i;
+    while (i < w.length && !isV(w[i])) i++;         // consonant cluster
+    if (i >= w.length) break;                       // no vowel after: end of word
+    const cluster = w.slice(cStart, i).toLowerCase();
+    if (!cluster.length) continue;
+    let onset = 1;
+    for (let n = Math.min(3, cluster.length); n >= 2; n--) {
+      if (ONSETS.has(cluster.slice(-n))) { onset = n; break; }
+    }
+    breaks.push(i - onset);
+  }
+  let out = "", last = 0;
+  for (const p of breaks) {
+    if (p - last >= 2 && w.length - p >= 3) { out += w.slice(last, p) + "­"; last = p; }
+  }
+  return out + w.slice(last);
+}
+// hyphenate every run of 6+ letters (ignores punctuation like ":", "-", "/", quotes)
+const hyphenate = t => t.replace(/\p{L}{6,}/gu, hyphenateWord);
+
+// Shrink the text in a square until it fits, if it still overflows
+function fitCells() {
+  document.querySelectorAll(".cell:not(.free)").forEach(b => {
+    b.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(b).fontSize);
+    const span = b.querySelector(".txt");
+    if (!span) return;
+    const cs = getComputedStyle(b);
+    const innerH = b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const fits = () => span.scrollWidth <= span.clientWidth + 1 && span.offsetHeight <= innerH;
+    while (!fits() && size > 7) {
+      size -= 0.5;
+      b.style.fontSize = size + "px";
+    }
+  });
+}
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(fitCells, 100); });
+if (document.fonts) document.fonts.ready.then(() => fitCells());
+
 function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -317,7 +380,7 @@ function render() {
     b.className = "cell" + (cell.c ? " custom" : "") + (cell.free ? " free" : "")
       + (marks.has(i) ? " marked" : "") + (winning.has(i) ? " win" : "");
     if (cell.free) { b.innerHTML = CARTOON; b.setAttribute("aria-label", "Frír reitur"); }
-    else b.textContent = cell.t;
+    else { const span = document.createElement("span"); span.className = "txt"; span.textContent = hyphenate(cell.t); b.appendChild(span); }
     b.onclick = () => {
       if (cell.free) return;
       const s = new Set(state.marks);
@@ -327,6 +390,7 @@ function render() {
     };
     board.appendChild(b);
   });
+  fitCells();
 
   const banner = document.getElementById("banner");
   const had = banner.style.display === "block";

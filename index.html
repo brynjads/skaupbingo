@@ -64,7 +64,8 @@
     transition: transform .08s;
     hyphens: manual;
     -webkit-hyphens: manual;
-    overflow-wrap: break-word;
+    overflow-wrap: normal;
+    word-break: normal;
   }
   .cell .txt { display: block; max-width: 100%; }
   .cell:hover { transform: scale(1.03); }
@@ -316,20 +317,36 @@ function hyphenateWord(w) {
 // hyphenate every run of 6+ letters (ignores punctuation like ":", "-", "/", quotes)
 const hyphenate = t => t.replace(/\p{L}{6,}/gu, hyphenateWord);
 
-// Shrink the text in a square until it fits, if it still overflows
+// Make the text fit its square. Lines break between words. A word only gets
+// a hyphen if that single word is too wide for the square. If the text is
+// still too tall, the font is made a little smaller.
+const measureCtx = document.createElement("canvas").getContext("2d");
+function textFor(raw, cs, size, width) {
+  measureCtx.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+  return raw.split(/(\s+)/).map(w =>
+    measureCtx.measureText(w).width > width ? hyphenate(w) : w
+  ).join("");
+}
 function fitCells() {
   document.querySelectorAll(".cell:not(.free)").forEach(b => {
-    b.style.fontSize = "";
-    let size = parseFloat(getComputedStyle(b).fontSize);
     const span = b.querySelector(".txt");
     if (!span) return;
+    b.style.fontSize = "";
     const cs = getComputedStyle(b);
+    const base = parseFloat(cs.fontSize);
+    const innerW = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const innerH = b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    const fits = () => span.scrollWidth <= span.clientWidth + 1 && span.offsetHeight <= innerH;
-    while (!fits() && size > 7) {
-      size -= 0.5;
+    const raw = span.dataset.raw;
+    const fits = () => span.scrollWidth <= innerW + 1 && span.offsetHeight <= innerH;
+    const tryAt = (size, allowHyphens) => {
       b.style.fontSize = size + "px";
-    }
+      span.textContent = allowHyphens ? textFor(raw, cs, size, innerW - 1) : raw;
+      return fits();
+    };
+    // 1) whole words only, shrinking at most a little
+    for (let size = base; size >= base * 0.85; size -= 0.5) if (tryAt(size, false)) return;
+    // 2) hyphenate only the words that are too wide on their own
+    for (let size = base; size >= 7; size -= 0.5) if (tryAt(size, true)) return;
   });
 }
 let resizeTimer;
@@ -381,7 +398,7 @@ function render() {
     b.className = "cell" + (cell.c ? " custom" : "") + (cell.free ? " free" : "")
       + (marks.has(i) ? " marked" : "") + (winning.has(i) ? " win" : "");
     if (cell.free) { b.innerHTML = CARTOON; b.setAttribute("aria-label", "Frír reitur"); }
-    else { const span = document.createElement("span"); span.className = "txt"; span.textContent = hyphenate(cell.t); b.appendChild(span); }
+    else { const span = document.createElement("span"); span.className = "txt"; span.dataset.raw = cell.t; span.textContent = cell.t; b.appendChild(span); }
     b.onclick = () => {
       if (cell.free) return;
       const s = new Set(state.marks);
